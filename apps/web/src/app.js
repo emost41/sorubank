@@ -18,10 +18,7 @@ const el = {
   sessionLabel: document.getElementById("sessionLabel"),
   summary: document.getElementById("summary"),
   summaryText: document.getElementById("summaryText"),
-  restartBtn: document.getElementById("restartBtn"),
-  confidenceWrap: document.getElementById("confidenceWrap"),
-  confidentBtn: document.getElementById("confidentBtn"),
-  unsureBtn: document.getElementById("unsureBtn")
+  restartBtn: document.getElementById("restartBtn")
 };
 
 const state = {
@@ -32,11 +29,11 @@ const state = {
   correct: 0,
   review: 0,
   answered: false,
-  confidence: null,
   touchStartX: 0,
   touchStartY: 0,
   touchEndX: 0,
-  touchEndY: 0
+  touchEndY: 0,
+  isAnimating: false
 };
 
 function updateStats() {
@@ -82,13 +79,8 @@ function getCurrentQuestion() {
 
 function resetVisualState() {
   state.answered = false;
-  state.confidence = null;
   el.status.textContent = "";
-  el.sheet.classList.remove("open");
-  el.sheet.setAttribute("aria-hidden", "true");
-  el.confidenceWrap.hidden = true;
-  el.confidentBtn.disabled = false;
-  el.unsureBtn.disabled = false;
+  closeExplanation();
 }
 
 function renderQuestion() {
@@ -117,30 +109,6 @@ function markForReview(questionId, priority) {
   state.review += 1;
 }
 
-function lockConfidence() {
-  el.confidentBtn.disabled = true;
-  el.unsureBtn.disabled = true;
-}
-
-function setConfidence(type) {
-  if (!state.answered || state.confidence) {
-    return;
-  }
-  state.confidence = type;
-  const q = getCurrentQuestion();
-
-  if (type === "unsure") {
-    markForReview(q.question_id, "medium");
-    el.status.textContent = "↩️ Emin değilim kaydedildi. Soru tekrar kuyruğuna eklendi.";
-  } else {
-    el.status.textContent = "✅ Eminim kaydedildi.";
-  }
-
-  lockConfidence();
-  updateStats();
-  saveProgress();
-}
-
 function selectOption(selectedBtn, selectedKey) {
   if (state.answered) {
     return;
@@ -162,14 +130,13 @@ function selectOption(selectedBtn, selectedKey) {
 
   if (selectedKey === q.correct_option) {
     state.correct += 1;
-    el.status.textContent = "✅ Doğru. Eminlik için sağ/sol swipe yap veya butonu kullan.";
+    el.status.textContent = "✅ Doğru. Yeni soruya geçmek için sola, eski soruya dönmek için sağa kaydır.";
   } else {
     selectedBtn.classList.add("wrong");
     markForReview(q.question_id, "high");
     el.status.textContent = `❌ Yanlış. Doğru cevap: ${q.correct_option}. Açıklama için yukarı kaydır.`;
   }
 
-  el.confidenceWrap.hidden = false;
   updateStats();
   saveProgress();
   checkSessionComplete();
@@ -185,22 +152,63 @@ function openExplanation() {
   el.sheet.setAttribute("aria-hidden", "false");
 }
 
+function closeExplanation() {
+  el.sheet.classList.remove("open");
+  el.sheet.setAttribute("aria-hidden", "true");
+}
+
+async function animateCardTransition(direction, updateQuestion) {
+  if (state.isAnimating) {
+    return;
+  }
+
+  state.isAnimating = true;
+  const leaveX = direction === "next" ? -80 : 80;
+  const enterX = direction === "next" ? 80 : -80;
+
+  await el.card
+    .animate(
+      [
+        { transform: "translateX(0px)", opacity: 1 },
+        { transform: `translateX(${leaveX}px)`, opacity: 0.35 }
+      ],
+      { duration: 180, easing: "ease", fill: "forwards" }
+    )
+    .finished.catch(() => null);
+
+  updateQuestion();
+
+  el.card.animate(
+    [
+      { transform: `translateX(${enterX}px)`, opacity: 0.35 },
+      { transform: "translateX(0px)", opacity: 1 }
+    ],
+    { duration: 220, easing: "ease-out", fill: "forwards" }
+  );
+
+  state.isAnimating = false;
+}
+
 function evaluateSwipe() {
   const deltaX = state.touchEndX - state.touchStartX;
   const deltaY = state.touchEndY - state.touchStartY;
   const absX = Math.abs(deltaX);
   const absY = Math.abs(deltaY);
 
-  if (absY > absX && deltaY < -45) {
-    openExplanation();
+  if (absY > absX && absY > 45) {
+    if (deltaY < 0) {
+      openExplanation();
+    } else {
+      closeExplanation();
+    }
     return;
   }
 
-  if (absX > absY && absX > 45 && state.answered) {
-    if (deltaX > 0) {
-      setConfidence("confident");
+  if (absX > absY && absX > 45) {
+    if (deltaX < 0) {
+      moveNext("next");
     } else {
-      setConfidence("unsure");
+      movePrevious("prev");
     }
   }
 }
@@ -214,9 +222,18 @@ function checkSessionComplete() {
   el.summaryText.textContent = `Bu oturumda ${state.solved} soru çözdün, ${state.correct} doğru yaptın. Tekrar kuyruğunda ${state.review} kayıt var.`;
 }
 
-function moveNext() {
-  state.index = (state.index + 1) % state.questions.length;
-  renderQuestion();
+function moveNext(direction = "next") {
+  animateCardTransition(direction, () => {
+    state.index = (state.index + 1) % state.questions.length;
+    renderQuestion();
+  });
+}
+
+function movePrevious(direction = "prev") {
+  animateCardTransition(direction, () => {
+    state.index = (state.index - 1 + state.questions.length) % state.questions.length;
+    renderQuestion();
+  });
 }
 
 function restartSession() {
@@ -261,10 +278,8 @@ el.card.addEventListener("mouseup", (e) => {
   evaluateSwipe();
 });
 
-el.nextBtn.addEventListener("click", moveNext);
+el.nextBtn.addEventListener("click", () => moveNext("next"));
 el.restartBtn.addEventListener("click", restartSession);
-el.confidentBtn.addEventListener("click", () => setConfidence("confident"));
-el.unsureBtn.addEventListener("click", () => setConfidence("unsure"));
 
 async function init() {
   const response = await fetch("./data/questions.json");

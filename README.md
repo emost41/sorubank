@@ -5,9 +5,9 @@ KBB odaklı, uzmanlık öğrencileri ve asistanlar için mobil uyumlu soru çöz
 ## Özellikler
 - 5 şıklı (A-B-C-D-E) soru kartı
 - Web'de şık seçerek cevaplama
-- Yukarı swipe ile kısa açıklama + kaynak paneli
-- Sağ/sol swipe (veya buton) ile eminlik işaretleme
-- Yanlış ve emin değilim cevaplarını tekrar kuyruğuna alma
+- Sola swipe ile yeni soruya geçiş, sağa swipe ile önceki soruya dönüş
+- Yukarı swipe ile kısa açıklama + kaynak paneli, aşağı swipe ile paneli kapatma
+- Yanlış cevapları tekrar kuyruğuna alma
 - LocalStorage ile temel ilerleme kaydı
 - 10 soruluk günlük oturum ilerleme göstergesi
 
