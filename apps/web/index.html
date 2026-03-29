@@ -13,46 +13,72 @@
         <p>KBB Board Hazırlık</p>
       </header>
 
-      <section class="stats" aria-label="oturum-istatistikleri">
-        <div><span id="solvedCount">0</span><small>Çözülen</small></div>
-        <div><span id="correctCount">0</span><small>Doğru</small></div>
-        <div><span id="reviewCount">0</span><small>Tekrar</small></div>
+      <section id="setupPanel" class="setup-panel" aria-label="test-kurulumu">
+        <h2>Teste Hazırlan</h2>
+        <p class="setup-help">Önce konu(lar)ı seç, sonra soru çözmeye başla.</p>
+        <div id="topicFilters" class="topic-filters"></div>
+        <button id="startBtn" type="button">Soru Çözmeye Başla</button>
       </section>
 
-      <section class="progress-card">
+      <section id="quizPanel" class="quiz-panel" hidden>
+        <section class="stats" aria-label="oturum-istatistikleri">
+          <div><span id="solvedCount">0</span><small>Çözülen</small></div>
+          <div><span id="correctCount">0</span><small>Doğru</small></div>
+          <div><span id="reviewCount">0</span><small>Tekrar</small></div>
+        </section>
+
+        <section class="progress-card">
+          <div class="progress-labels">
+            <strong id="sessionLabel">0 / 10</strong>
+            <small>Günlük hedef</small>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+        </section>
+
+        <section id="card" class="card" aria-live="polite">
+          <p id="topic" class="topic"></p>
+          <h2 id="stem"></h2>
+          <div id="options" class="options"></div>
+
+          <p id="status" class="status"></p>
+          <p class="hint">Sola kaydır: yeni soru • Sağa kaydır: önceki soru • Yukarı: açıklama • Aşağı: kapat</p>
+        </section>
+
+        <section id="summary" class="summary" hidden>
+          <h3>Oturum Tamamlandı 🎉</h3>
+          <p id="summaryText"></p>
+          <div class="summary-actions">
+            <button id="restartBtn" type="button">Aynı Testi Yeniden Başlat</button>
+            <button id="backToSetupBtn" type="button">Konu Seçimine Dön</button>
+          </div>
+        </section>
+
+        <section id="explainSheet" class="sheet" aria-hidden="true">
+          <h3>Açıklama</h3>
+          <p id="explainText"></p>
+          <p id="sourceText" class="source"></p>
+        </section>
+
+        <footer class="actions">
+          <button id="nextBtn" type="button">Sonraki Soru</button>
+        </footer>
+      </section>
+
+      <section id="emptyState" class="summary" hidden>
+        <h3>Bu filtrede soru yok</h3>
+        <p>Farklı konu seçip tekrar başlatabilirsin.</p>
+        <button id="emptyBackBtn" type="button">Konu Seçimine Dön</button>
+      </section>
+
+      <section class="progress-card topics-preview">
         <div class="progress-labels">
-          <strong id="sessionLabel">0 / 10</strong>
-          <small>Günlük hedef</small>
+          <strong>KBB Konuları</strong>
+          <small>Testini konu bazlı kur</small>
         </div>
-        <div class="progress-track" aria-hidden="true">
-          <div id="progressBar" class="progress-bar"></div>
-        </div>
+        <div id="allTopicsList" class="all-topics-list"></div>
       </section>
-
-      <section id="card" class="card" aria-live="polite">
-        <p id="topic" class="topic"></p>
-        <h2 id="stem"></h2>
-        <div id="options" class="options"></div>
-
-        <p id="status" class="status"></p>
-        <p class="hint">Sola kaydır: yeni soru • Sağa kaydır: önceki soru • Yukarı: açıklama • Aşağı: kapat</p>
-      </section>
-
-      <section id="summary" class="summary" hidden>
-        <h3>Oturum Tamamlandı 🎉</h3>
-        <p id="summaryText"></p>
-        <button id="restartBtn" type="button">Yeni Oturum Başlat</button>
-      </section>
-
-      <section id="explainSheet" class="sheet" aria-hidden="true">
-        <h3>Açıklama</h3>
-        <p id="explainText"></p>
-        <p id="sourceText" class="source"></p>
-      </section>
-
-      <footer class="actions">
-        <button id="nextBtn" type="button">Sonraki Soru</button>
-      </footer>
     </main>
 
     <script type="module" src="./src/app.js"></script>
